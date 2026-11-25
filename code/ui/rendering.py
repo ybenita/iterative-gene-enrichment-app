@@ -851,6 +851,9 @@ def _render_prompt_section(dot, gene_count, library_list, llm_export, network) -
     # Instructions
     st.info("💡 **How to use:** 1) Select all text in the prompt box above (Ctrl+A / Cmd+A) 2) Copy it (Ctrl+C / Cmd+C) 3) Click your preferred AI platform button 4) Paste the prompt (Ctrl+V / Cmd+V) into the chat")
     
+    if llm_dot:
+        _render_followup_section(prompt_key)
+
     # Always offer downloads with clear labels
     st.markdown(
         (f'**Downloads:** network with communities and statistics, as drawn above and sent to the AI (DOT) '
@@ -859,6 +862,25 @@ def _render_prompt_section(dot, gene_count, library_list, llm_export, network) -
         + f' | AI prompt as text file {download_link(ai_prompt, "llm_prompt" if llm_dot else "ai_analysis_prompt", "txt")}',
         unsafe_allow_html=True,
     )
+
+
+def _render_followup_section(prompt_key: str) -> None:
+    """Second turn of the LLM protocol: after the AI's first answer, the user reveals how the gene list was
+    generated and the AI rebuilds its interpretation. Same text as the command-line tool (llm_export.FOLLOWUP)."""
+    from llm_export import followup_prompt
+    with st.expander("Step 2: after the AI answers, tell it how the gene list was generated"):
+        st.caption("The prompt above asks the AI to interpret the network without knowing the experiment and to "
+                   "estimate the experimental context. Once it has answered, describe the experiment here and paste "
+                   "the message below into the same chat. The AI then revises its interpretation: what fits the "
+                   "experiment, what does not, what may be new, and what to follow up first.")
+        context = st.text_area("How was the gene list generated?", key=f"{prompt_key}_context", height=100,
+                               placeholder="For example: genome-wide siRNA screen in HeLa-derived cells for host "
+                                           "factors required for HIV-1 infection; genes whose knockdown reduced infection.")
+        if context.strip():
+            st.code(followup_prompt(context), language=None, wrap_lines=True)
+            st.caption("Use the copy button at the top right of the box, then paste the message into the same chat.")
+        else:
+            st.caption("The message to send appears here once you describe the experiment.")
 
 
 def generate_ai_analysis_prompt(

@@ -14,19 +14,17 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 def input_example() -> None:
-    """Input an example gene set from the hypoxia-genes.symbols.txt file."""
-    if not hasattr(state, 'gene_input_format'):
-        state.gene_input_format = 'symbols'
+    """Load the HIV dependency factors (Brass et al. 2008), the example used in the paper."""
+    state.gene_input_format = 'symbols'  # the example file holds gene symbols
     
-    # Read from the hypoxia-genes.symbols.txt file
-    example_file_path = ROOT / "data" / "gene_lists" / "hypoxia-genes.symbols.txt"
+    example_file_path = ROOT / "data" / "gene_lists" / "HIV_dependency_factors.symbols.txt"
     
     try:
         with open(example_file_path, "r") as f:
             example_genes = f.read().strip()
         
         state.gene_set_input = example_genes
-        state.gene_set_name = "Example gene set"
+        state.gene_set_name = "HIV_dependency_factors"
         
         logger.info(f"Loaded example gene set from {example_file_path}")
         
